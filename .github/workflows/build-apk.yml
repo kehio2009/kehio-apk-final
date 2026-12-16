@@ -1,4 +1,3 @@
-
 name: Crear APK KEHIO
 
 on:
@@ -22,11 +21,12 @@ jobs:
           java-version: '17'
 
       - name: Extraer proyecto
-        run: |
-          unzip -o KEHIO-proyecto-Android.zip -d proyecto
+        run: unzip -o KEHIO-proyecto-Android.zip -d proyecto
 
-      - name: Configurar Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Preparar Android SDK
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Compilar APK
         run: |
