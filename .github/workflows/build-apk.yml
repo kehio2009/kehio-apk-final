@@ -1,3 +1,4 @@
+
 name: Crear APK KEHIO
 
 on:
@@ -11,22 +12,31 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Descargar repositorio
+      - name: Descargar proyecto
         uses: actions/checkout@v4
 
-      - name: Preparar Java
-        uses: actions/setup-java@v4
+      - name: Configurar Java
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
 
-      - name: Preparar Android
+      - name: Extraer proyecto
+        run: |
+          unzip -o KEHIO-proyecto-Android.zip -d proyecto
+
+      - name: Configurar Android SDK
         uses: android-actions/setup-android@v3
 
       - name: Compilar APK
         run: |
-          unzip -o KEHIO-proyecto-Android.zip -d proyecto
-          cd proyecto
+          GRADLEW=$(find proyecto -name gradlew -type f | head -n 1)
+          if [ -z "$GRADLEW" ]; then
+            echo "No se encontró gradlew"
+            exit 1
+          fi
+          DIR=$(dirname "$GRADLEW")
+          cd "$DIR"
           chmod +x gradlew
           ./gradlew assembleDebug
 
@@ -34,4 +44,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: KEHIO-APK
-          path: proyecto/app/build/outputs/apk/debug/app-debug.apk
+          path: proyecto/**/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
